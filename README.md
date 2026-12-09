@@ -1,3 +1,4 @@
+[![Open in MATLAB Online](https://www.mathworks.com/images/responsive/global/open-in-matlab-online.svg)](https://matlab.mathworks.com/open/github/v1?repo=emanuelalejandro9-web/Proyecto-final)
 # Proyecto Final — Modelado matemático mediante regresión simbólica de la fermentación láctica discontinua por *Lactobacillus plantarum*
 
 Repositorio académico de la asignatura **Modelado Matemático**, correspondiente a la **Maestría en Ciencias de la Ingeniería** del Tecnológico Nacional de México / Instituto Tecnológico de Tijuana. El proyecto integra preprocesamiento de series temporales experimentales, descubrimiento estructural mediante regresión simbólica en **Eureqa**, estimación de parámetros por regresión no lineal en **MATLAB** (`fitnlm`), análisis cualitativo de sistemas dinámicos no lineales (equilibrios simbólicos, matriz Jacobiana y estabilidad local) y documentación científica en $\LaTeX$.
