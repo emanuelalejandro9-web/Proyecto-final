@@ -1,0 +1,145 @@
+\documentclass[11pt, a4paper]{article}
+\usepackage[a4paper, margin=2.5cm]{geometry}
+\usepackage{fontspec}
+\usepackage[spanish, english, bidi=basic, provide=*]{babel}
+\babelprovide[import, onchar=ids fonts]{spanish}
+\babelprovide[import, onchar=ids fonts]{english}
+\babelfont{rm}{Noto Sans}
+\usepackage{enumitem}
+\setlist[itemize]{label=-}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{hyperref}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    urlcolor=blue,
+    pdftitle={Análisis Matemático y Biológico de un Sistema de Ecuaciones Diferenciales Ordinarias}
+}
+
+\title{\textbf{Análisis Matemático y Biológico de un Sistema de Ecuaciones Diferenciales Ordinarias Identificado mediante Regresión Simbólica}}
+\author{Proyecto Académico de Modelado Matemático \\ Nivel Maestría}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\section{Descripción del sistema biológico y variables de estado}
+
+El sistema analizado corresponde a un bioproceso de fermentación láctica en cultivo discontinuo (\textit{batch}) mediado por la bacteria ácido-láctica facultativa \textit{Lactobacillus plantarum}. En condiciones anaeróbicas o microaeróbicas y en presencia de una fuente de carbono fermentable como la glucosa, este microorganismo opera mediante una ruta metabólica predominantemente homofermentativa (vía glucólisis de Embden-Meyerhof-Parnas), convirtiendo hexosas en piruvato y reduciéndolo posteriormente mediante la enzima lactato deshidrogenasa para regenerar $\mathrm{NAD}^+$ y sintetizar adenosín trifosfato (ATP) (Doran, 2013). Como resultado macroscópico de este metabolismo energético acoplado, se produce proliferación celular y excreción extracelular de ácido láctico en el medio de cultivo.
+
+Para el análisis dinámico, las tres variables de estado macroscópicas del sistema fueron preprocesadas mediante suavizado y normalización respecto a sus valores máximos observados, operando en el dominio adimensional $[0, 1]$ en función del tiempo de fermentación $t$ medido en días ($t \in [0, 26]\,\mathrm{d}$):
+
+\begin{itemize}
+    \item $x(t)$ \textbf{(Biomasa bacteriana normalizada de \textit{Lactobacillus plantarum}, adimensional):} Representa la densidad celular relativa en el biorreactor respecto a la concentración máxima alcanzada en el cultivo (originalmente medida en $\mathrm{g \cdot L^{-1}}$). Su evolución temporal refleja la fase de adaptación inicial, el crecimiento exponencial y la estabilización en fase estacionaria.
+    \item $y(t)$ \textbf{(Concentración normalizada de glucosa, adimensional):} Constituye el sustrato limitante de carbono y energía en el medio de cultivo respecto a su concentración inicial máxima (originalmente en $\mathrm{g \cdot L^{-1}}$). Disminuye monotónicamente conforme es transportada y catabolizada por la población bacteriana.
+    \item $z(t)$ \textbf{(Concentración normalizada de ácido láctico, adimensional):} Representa el metabolito primario extracelular de interés respecto a su pico máximo de acumulación (originalmente en $\mathrm{g \cdot L^{-1}}$).
+\end{itemize}
+
+En la bioquímica clásica de fermentaciones lácticas, el consumo de glucosa ($y$) impulsa simultáneamente la síntesis de biomasa ($x$) y la producción acoplada de ácido láctico ($z$), mientras que la acumulación progresiva del ácido disminuye el pH extracelular y ejerce una retroalimentación inhibitoria sobre la tasa específica de crecimiento (Bailey \& Ollis, 1986; Åkerberg et al., 1998). Como hipótesis dinámica derivada de las series temporales observadas, una vez que la glucosa se agota casi por completo ($t > 16\,\mathrm{d}$), la ligera disminución en la concentración de ácido láctico sugiere su posible reasimilación metabólica secundaria (conversión a acetato por lactato oxidasa en condiciones microaeróbicas) o neutralización parcial en el medio.
+
+\section{Formulación matemática del modelo}
+
+El sistema de ecuaciones diferenciales ordinarias (EDO) no lineales identificado mediante regresión simbólica en Eureqa (Schmidt \& Lipson, 2009) y parametrizado en MATLAB se expresa formalmente como:
+
+\begin{equation}
+\begin{aligned}
+\frac{dx}{dt} &= \rho_{1}x - \rho_{2}x^{2} - \rho_{3}xyz - \rho_{4}xy^{2} \\
+\frac{dy}{dt} &= \rho_{5}y + \rho_{6}xy - xy^{2} - \rho_{7}xyz^{3} \\
+\frac{dz}{dt} &= \rho_{8}xyz - \rho_{9}z - \rho_{10}yz^{2}
+\end{aligned}
+\end{equation}
+
+sujeto a las condiciones iniciales normalizadas en $t = 0\,\mathrm{d}$ dadas por $x(0) = 0.1606$, $y(0) = 1.0000$ y $z(0) = 0.1520$. Los valores numéricos de los diez parámetros $\rho_i$ ($i = 1, \dots, 10$), refinados mediante estimación por mínimos cuadrados no lineales sobre las series suavizadas y normalizadas, se reportan en la Tabla 1.
+
+\section{Interpretación matemática y biológica de las ecuaciones}
+
+\textbf{Ecuación para la biomasa ($\frac{dx}{dt}$):} El lado derecho se descompone en cuatro términos proporcionales a $x$: un término lineal positivo $+\rho_{1}x$, un término cuadrático negativo $-\rho_{2}x^{2}$, un término trilineal negativo $-\rho_{3}xyz$ y un término cúbico negativo $-\rho_{4}xy^{2}$. Matemáticamente, constituye una ecuación logística perturbada por interacciones de orden superior. Desde una perspectiva mecanística, $+\rho_{1}x$ representa la tasa intrínseca de proliferación celular y $-\rho_{2}x^{2}$ modela la competencia intraespecífica o limitación por capacidad de carga del biorreactor. En contraste, el término $-\rho_{3}xyz$ admite una interpretación hipotética o fenomenológica: captura el efecto inhibitorio conjunto ejercido por la acumulación de ácido láctico ($z$) en presencia de sustrato residual ($y$), acelerando el freno del crecimiento hacia la fase estacionaria. Por su parte, el término $-\rho_{4}xy^{2}$ carece de sustento mecanístico directo en cultivos con concentraciones moderadas de glucosa, pues postula que el sustrato inhibe el crecimiento celular de forma cuadrática; debe clasificarse estrictamente como un artefacto fenomenológico de ajuste polinómico que modula la curvatura inicial de la fase de latencia.
+
+\textbf{Ecuación para la glucosa ($\frac{dy}{dt}$):} Esta ecuación describe la tasa neta de variación del sustrato mediante cuatro términos factorizables por $y$: un término lineal positivo $+\rho_{5}y$, un término bilineal positivo $+\rho_{6}xy$, un término cúbico negativo con coeficiente unitario fijado estructuralmente $-xy^{2}$ y una interacción no lineal negativa de quinto orden $-\rho_{7}xyz^{3}$. Aquí emergen marcadas inconsistencias fisiológicas propias de la regresión simbólica no restringida. Los términos $+\rho_{5}y$ y $+\rho_{6}xy$ poseen signos positivos, lo que implica matemáticamente una generación espontánea de glucosa proporcional al sustrato remanente y a la biomasa, violando la conservación de masa en un reactor cerrado (\textit{batch}) sin alimentación externa; por ello, carecen de significado mecanístico y actúan únicamente como términos fenomenológicos de compensación numérica. En contraparte, los términos negativos $-xy^{2}$ y $-\rho_{7}xyz^{3}$ dominan la dinámica cuando las concentraciones son altas y representan fenomenológicamente el consumo de glucosa mediado por la biomasa ($x$), donde el factor cúbico $z^{3}$ opera como un modulador empírico de fase que acelera el agotamiento del sustrato durante la fermentación activa.
+
+\textbf{Ecuación para el ácido láctico ($\frac{dz}{dt}$):} El lado derecho gobierna la dinámica del producto mediante tres términos proporcionales a $z$: un término trilineal positivo $+\rho_{8}xyz$, un término lineal negativo $-\rho_{9}z$ y un término cúbico negativo $-\rho_{10}yz^{2}$. Esta estructura es esencialmente fenomenológica. En la cinética bioquímica clásica de Luedeking-Piret (Doran, 2013), la síntesis de ácido láctico está asociada al crecimiento celular y al mantenimiento metabólico sin requerir la presencia previa de producto ($z$) para iniciar la reacción. No obstante, el término $+\rho_{8}xyz$ captura de manera efectiva el acoplamiento positivo entre biomasa activa ($x$) y disponibilidad de glucosa ($y$) durante la fase productiva. Asimismo, los términos negativos $-\rho_{9}z$ y $-\rho_{10}yz^{2}$ ofrecen una explicación hipotética plausible para el descenso observado al final del cultivo: $-\rho_{9}z$ modela una tasa basal de degradación, neutralización o reasimilación oxidativa de primer orden del ácido láctico, mientras que $-\rho_{10}yz^{2}$ representa una auto-inhibición o frenado en la acumulación neta del metabolito conforme este alcanza concentraciones elevadas.
+
+\section{Identificación, denominación e interpretación de parámetros}
+
+Dado que las variables de estado $x(t)$, $y(t)$ y $z(t)$ se encuentran normalizadas (adimensionales) y el tiempo $t$ se mide en días ($\mathrm{d}$), el análisis dimensional exige que cada parámetro $\rho_i$ posea unidades de $\mathrm{d}^{-1}$ para garantizar la homogeneidad con las derivadas temporales $\left[\frac{dx}{dt}\right] = \left[\frac{dy}{dt}\right] = \left[\frac{dz}{dt}\right] = \mathrm{d}^{-1}$. La sistematización técnica de los diez parámetros se presenta en la Tabla 1.
+
+\begin{table}[ht!]
+\centering
+\caption{Identificación, denominación técnica, análisis dimensional e interpretación de los parámetros del modelo.}
+\label{tab:parametros}
+\small
+\begin{tabularx}{\textwidth}{l c >{\raggedright\arraybackslash}p{2.7cm} >{\raggedright\arraybackslash}p{2.6cm} >{\raggedright\arraybackslash}X c}
+\toprule
+\textbf{Parám.} & \textbf{Valor} & \textbf{Nombre propuesto} & \textbf{Función matemática} & \textbf{Interpretación biológica y clasificación} & \textbf{Unid.} \\
+\midrule
+$\rho_{1}$ & $1.4111$ & Tasa intrínseca de crecimiento celular & Escala el término lineal $+\rho_{1}x$ en $\frac{dx}{dt}$ & \textbf{Mecanística:} Tasa específica máxima de proliferación de \textit{L. plantarum} en ausencia de limitaciones. & $\mathrm{d}^{-1}$ \\
+\addlinespace
+$\rho_{2}$ & $1.4159$ & Coeficiente de auto-inhibición por capacidad de carga & Escala el término cuadrático $-\rho_{2}x^{2}$ en $\frac{dx}{dt}$ & \textbf{Mecanística:} Cuantifica la competencia intraespecífica por espacio y nutrientes que limita la densidad máxima. & $\mathrm{d}^{-1}$ \\
+\addlinespace
+$\rho_{3}$ & $1.1039$ & Coeficiente de inhibición acoplada por producto & Escala el término trilineal $-\rho_{3}xyz$ en $\frac{dx}{dt}$ & \textbf{Hipotética / Fenomenológica:} Refleja el freno del crecimiento por acidificación causada por el ácido láctico. & $\mathrm{d}^{-1}$ \\
+\addlinespace
+$\rho_{4}$ & $0.9517$ & Coeficiente fenomenológico de amortiguamiento por sustrato & Escala el término $-\rho_{4}xy^{2}$ en $\frac{dx}{dt}$ & \textbf{Fenomenológica (artefacto):} Modula la curvatura inicial de crecimiento sin corresponder a inhibición real. & $\mathrm{d}^{-1}$ \\
+\addlinespace
+$\rho_{5}$ & $0.1239$ & Coeficiente fenomenológico de compensación basal de sustrato & Escala el término lineal $+\rho_{5}y$ en $\frac{dy}{dt}$ & \textbf{Fenomenológica (artefacto):} Término empírico positivo sin sustento físico en un reactor cerrado. & $\mathrm{d}^{-1}$ \\
+\addlinespace
+$\rho_{6}$ & $0.1287$ & Coeficiente fenomenológico de interacción biomasa-sustrato & Escala el término bilineal $+\rho_{6}xy$ en $\frac{dy}{dt}$ & \textbf{Fenomenológica (artefacto):} Compensa la velocidad de caída del sustrato; incompatible con consumo neto. & $\mathrm{d}^{-1}$ \\
+\addlinespace
+$\rho_{7}$ & $0.7130$ & Coeficiente no lineal de agotamiento acelerado & Escala el término $-\rho_{7}xyz^{3}$ en $\frac{dy}{dt}$ & \textbf{Fenomenológica:} Captura el consumo acelerado de glucosa durante la fase exponencial tardía de acidificación. & $\mathrm{d}^{-1}$ \\
+\addlinespace
+$\rho_{8}$ & $1.1143$ & Coeficiente cinético de síntesis de ácido láctico & Escala el término $+\rho_{8}xyz$ en $\frac{dz}{dt}$ & \textbf{Fenomenológica / Mecanística:} Cuantifica la tasa de producción de ácido láctico acoplada a biomasa y glucosa. & $\mathrm{d}^{-1}$ \\
+\addlinespace
+$\rho_{9}$ & $0.0228$ & Tasa específica de decaimiento o reasimilación de producto & Escala el término lineal $-\rho_{9}z$ en $\frac{dz}{dt}$ & \textbf{Hipotética:} Modela la pérdida o consumo oxidativo lento de ácido láctico tras agotar el sustrato. & $\mathrm{d}^{-1}$ \\
+\addlinespace
+$\rho_{10}$ & $0.4675$ & Coeficiente de saturación y retroalimentación de producto & Escala el término $-\rho_{10}yz^{2}$ en $\frac{dz}{dt}$ & \textbf{Fenomenológica / Hipotética:} Limita la acumulación máxima de ácido láctico por retroalimentación negativa. & $\mathrm{d}^{-1}$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textit{Nota:} El término $-xy^{2}$ en $\frac{dy}{dt}$ posee un coeficiente unitario fijo igual a $1\,\mathrm{d}^{-1}$ identificado estructuralmente por Eureqa.
+
+\section{Análisis de consistencia matemática y plausibilidad biológica}
+
+\begin{itemize}
+    \item \textbf{Consistencia dimensional:} Al tratarse de variables de estado normalizadas (adimensionales) y tiempo en días, todos los monomios del sistema presentan dimensiones de $[x^a y^b z^c] = 1$. Dado que cada parámetro $\rho_i$ tiene unidades de $\mathrm{d}^{-1}$ (y el coeficiente implícito de $-xy^2$ equivale a $1\,\mathrm{d}^{-1}$), todos los términos de las tres ecuaciones son dimensionalmente homogéneos con $\frac{dx}{dt}$, $\frac{dy}{dt}$ y $\frac{dz}{dt}$ ($\mathrm{d}^{-1}$).
+    \item \textbf{Invarianza del ortante positivo (no negatividad):} Cada ecuación diferencial es factorizable por su propia variable de estado ($\frac{dx}{dt} = x g_1(x,y,z)$, $\frac{dy}{dt} = y g_2(x,y,z)$, $\frac{dz}{dt} = z g_3(x,y,z)$). En consecuencia, los planos coordenados $x=0$, $y=0$ y $z=0$ constituyen variedades invariantes del campo vectorial polinómico (localmente Lipschitziano), garantizando que toda trayectoria iniciada en el interior del primer octante ($x(0), y(0), z(0) > 0$) permanezca estrictamente positiva en su intervalo maximal de existencia.
+    \item \textbf{Inconsistencias fisiológicas y plausibilidad biológica:}
+    \begin{enumerate}
+        \item \textit{Generación espuria de glucosa:} En $\frac{dy}{dt}$, cuando $z$ es pequeño y $y \to 0^{+}$, los términos positivos $(\rho_{5} + \rho_{6}x)y$ pueden superar a los términos negativos, permitiendo que $\frac{dy}{dt} > 0$. Esto implicaría que \textit{L. plantarum} sintetiza glucosa neta en un reactor \textit{batch}, violando el balance de carbono.
+        \item \textit{Inoculación en medio libre de producto:} Si se simulara un cultivo fresco sin ácido láctico inicial ($z(0) = 0$), la tercera ecuación arrojaría $\frac{dz}{dt} = 0$ para todo $t \ge 0$, impidiendo el arranque de la fermentación. Esta es una limitación estructural típica de ecuaciones autocatalíticas descubiertas por regresión simbólica sobre datos donde $z(0) > 0$.
+        \item \textit{Inhibición cuadrática por sustrato en biomasa:} El término $-\rho_{4}xy^{2}$ penaliza fuertemente el crecimiento al inicio del cultivo cuando $y \approx 1$, representando un sustituto algebraico de la fase de latencia (\textit{lag}) más que una inhibición osmótica real.
+    \end{enumerate}
+\end{itemize}
+
+\section{Relación cualitativa entre el modelo y los datos}
+
+La inspección visual de las series discretas normalizadas y de las trayectorias integradas en el intervalo $t \in [0, 26]\,\mathrm{d}$ muestra tres dinámicas acopladas bien definidas:
+
+\begin{itemize}
+    \item \textbf{Biomasa $x(t)$:} Parte de $x(0) = 0.1606$ con una pendiente inicial moderada entre $t = 0$ y $t = 4\,\mathrm{d}$ (donde el término $-\rho_{4}xy^{2}$ frena parcialmente el empuje de $+\rho_{1}x$), experimenta una aceleración sigmoidal entre $t = 6$ y $t = 16\,\mathrm{d}$ a medida que cae $y(t)$, y se estabiliza asintóticamente cerca de $x \approx 0.99$ a partir de $t = 20\,\mathrm{d}$. Esta meseta es consistente con el equilibrio entre $+\rho_{1}x$ y $-\rho_{2}x^{2}$ dado que $\rho_{1} \approx \rho_{2} \approx 1.41$.
+    \item \textbf{Glucosa $y(t)$:} Desciende monotónicamente desde $y(0) = 1.0000$, presentando su máxima pendiente de agotamiento entre $t = 6$ y $t = 14\,\mathrm{d}$, para aproximarse asintóticamente a valores cercanos a cero ($y < 0.03$) después de $t = 18\,\mathrm{d}$. La aceleración intermedia de consumo coincide con el crecimiento simultáneo de $x$ y $z$ que activa los términos $-xy^{2}$ y $-\rho_{7}xyz^{3}$.
+    \item \textbf{Ácido láctico $z(t)$:} Aumenta de forma sigmoidal desde $z(0) = 0.1520$ hasta alcanzar un máximo local ($z \approx 1.00$) alrededor de $t = 16\text{--}18\,\mathrm{d}$, momento tras el cual desciende gradualmente hasta ubicarse cerca de $z \approx 0.88\text{--}0.92$ en $t = 26\,\mathrm{d}$. Cualitativamente, el ascenso responde al dominio del término productivo $+\rho_{8}xyz$ mientras existe sustrato disponible; una vez que $y(t) \to 0$, dicho término se anula y prevalece el decaimiento lineal $-\rho_{9}z$.
+\end{itemize}
+
+\textit{Nota metodológica:} Si bien las curvas continuas superpuestas a los datos suavizados exhiben una correspondencia visual estrecha, la inspección gráfica no constituye una validación predictiva ni permite inferir causalidad bioquímica directa.
+
+\section{Limitaciones y conclusiones}
+
+Los modelos obtenidos mediante regresión simbólica evolutiva optimizan el compromiso entre parsimonia algebraica y error de ajuste sobre una serie temporal específica (Schmidt \& Lipson, 2009), pero operan sin restricciones estequiométricas ni termodinámicas. Como consecuencia, el sistema (1) es eminentemente fenomenológico y adolece de no identificabilidad estructural: distintos polinomios de grado bajo podrían reproducir trayectorias sigmoidales similares sin capturar los flujos metabólicos intracelulares reales de \textit{L. plantarum}. Además, la presencia de términos de generación positiva de sustrato ($+\rho_{5}y$, $+\rho_{6}xy$) y la dependencia estricta de $z(0) > 0$ impiden extrapolar el modelo a condiciones iniciales distintas.
+
+Es fundamental distinguir entre ajuste numérico (capacidad de reproducir los datos observados), interpretación biológica (plausibilidad fisiológica de cada término) y validación científica (capacidad predictiva frente a experimentos independientes). Para fortalecer el estudio se recomienda: (1) evaluar el modelo contra réplicas experimentales con diferentes concentraciones iniciales de glucosa y ácido láctico (incluyendo $z(0)=0$); (2) medir variables complementarias como pH, biomasa viable ($\mathrm{UFC/mL}$) y subproductos secundarios (ácido acético, etanol) para verificar si la caída tardía de $z(t)$ obedece a conversión oxidativa del lactato; y (3) contrastar su desempeño frente a modelos mecanísticos clásicos de Monod y Luedeking-Piret con inhibición por producto (Åkerberg et al., 1998) empleando criterios de selección de modelos.
+
+\section{Referencias bibliográficas}
+
+\begin{itemize}
+    \item Åkerberg, C., Hofvendahl, K., Zacchi, G., \& Hahn-Hägerdal, B. (1998). Modelling the influence of pH, temperature, glucose and lactic acid concentrations on the kinetics of lactic acid production by \textit{Lactococcus lactis} ssp. \textit{lactis} ATCC 19435 in whole-wheat flour. \textit{Applied Microbiology and Biotechnology}, 49(6), 682--690. \url{https://doi.org/10.1007/s002530051232}
+    \item Bailey, J. E., \& Ollis, D. F. (1986). \textit{Biochemical Engineering Fundamentals} (2nd ed.). McGraw-Hill.
+    \item Doran, P. M. (2013). \textit{Bioprocess Engineering Principles} (2nd ed.). Academic Press. \url{https://doi.org/10.1016/C2009-0-22348-8}
+    \item Schmidt, M., \& Lipson, H. (2009). Distilling free-form natural laws from experimental data. \textit{Science}, 324(5923), 81--85. \url{https://doi.org/10.1126/science.1165893}
+\end{itemize}
+
+\end{document}
